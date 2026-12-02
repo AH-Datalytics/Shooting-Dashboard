@@ -3,7 +3,7 @@
     "ytd": 677,
     "prior": 894,
     "asof": "2026-11-29",
-    "fetchedAt": "2026-12-02T10:14:50.988Z",
+    "fetchedAt": "2026-12-02T22:10:07.404Z",
     "ok": true
   },
   "minneapolis": {
@@ -33,184 +33,183 @@
   "milwaukee": {
     "ytd": 393,
     "prior": 497,
-    "asof": "2026-11-30",
-    "fetchedAt": "2026-12-02T10:14:50.988Z",
+    "asof": "2026-12-01",
+    "fetchedAt": "2026-12-02T22:10:07.404Z",
     "ok": true
   },
   "memphis": {
-    "ytd": 463,
+    "ytd": 464,
     "prior": 621,
     "asof": "2026-12-01",
-    "fetchedAt": "2026-12-02T10:14:50.988Z",
+    "fetchedAt": "2026-12-02T22:10:07.404Z",
     "ok": true
   },
   "miamidade": {
     "ytd": 218,
     "prior": 251,
     "asof": "2026-11-20",
-    "fetchedAt": "2026-12-02T10:14:50.988Z",
+    "fetchedAt": "2026-12-02T22:10:07.404Z",
     "ok": true
   },
   "pittsburgh": {
     "ytd": 95,
     "prior": 108,
     "asof": "2026-12-02",
-    "fetchedAt": "2026-12-02T10:14:50.988Z",
+    "fetchedAt": "2026-12-02T22:10:07.404Z",
     "ok": true
   },
   "portland": {
     "ytd": 113,
     "prior": 126,
     "asof": "2026-10-31",
-    "fetchedAt": "2026-12-02T10:14:50.988Z",
+    "fetchedAt": "2026-12-02T22:10:07.404Z",
     "ok": true
   },
   "buffalo": {
     "ytd": 123,
     "prior": 112,
     "asof": "2026-10-31",
-    "fetchedAt": "2026-12-02T10:14:50.988Z",
+    "fetchedAt": "2026-12-02T22:10:07.404Z",
     "ok": true
   },
   "albany": {
     "ytd": 33,
     "prior": 38,
     "asof": "2026-10-31",
-    "fetchedAt": "2026-12-02T10:14:50.988Z",
+    "fetchedAt": "2026-12-02T22:10:07.404Z",
     "ok": true
   },
   "syracuse": {
     "ytd": 58,
     "prior": 58,
     "asof": "2026-10-31",
-    "fetchedAt": "2026-12-02T10:14:50.988Z",
+    "fetchedAt": "2026-12-02T22:10:07.404Z",
     "ok": true
   },
   "suffolkcounty": {
     "ytd": 30,
     "prior": 39,
     "asof": "2026-10-31",
-    "fetchedAt": "2026-12-02T10:14:50.988Z",
+    "fetchedAt": "2026-12-02T22:10:07.404Z",
     "ok": true
   },
   "nashville": {
     "ytd": 209,
     "prior": 257,
     "asof": "2026-11-28",
-    "fetchedAt": "2026-12-02T10:14:50.988Z",
+    "fetchedAt": "2026-12-02T22:10:07.404Z",
     "ok": true
   },
   "hartford": {
     "ytd": 65,
     "prior": 71,
     "asof": "2026-11-21",
-    "fetchedAt": "2026-12-02T10:14:50.988Z",
+    "fetchedAt": "2026-12-02T22:10:07.404Z",
     "ok": true
   },
   "denver": {
     "ytd": 168,
     "prior": 162,
     "asof": "2026-11-27",
-    "fetchedAt": "2026-12-02T10:14:50.988Z",
+    "fetchedAt": "2026-12-02T22:10:07.404Z",
     "ok": true
   },
   "portsmouth": {
-    "ytd": 60,
+    "ytd": 61,
     "prior": 108,
-    "asof": "2026-11-30",
-    "fetchedAt": "2026-12-02T10:14:50.988Z",
+    "asof": "2026-12-02",
+    "fetchedAt": "2026-12-02T22:10:07.404Z",
     "ok": true
   },
   "wilmington": {
     "ytd": 87,
     "prior": 79,
     "asof": "2026-11-29",
-    "fetchedAt": "2026-12-02T10:14:50.988Z",
+    "fetchedAt": "2026-12-02T22:10:07.404Z",
     "ok": true
   },
   "lasvegas": {
     "ytd": 224,
     "prior": 262,
     "asof": "2026-11-29",
-    "fetchedAt": "2026-12-02T10:14:50.988Z",
+    "fetchedAt": "2026-12-02T22:10:07.404Z",
     "ok": true
   },
   "chicago": {
-    "ytd": 1679,
-    "prior": 1747,
-    "asof": "2026-11-28",
-    "fetchedAt": "2026-12-02T10:14:50.988Z",
+    "ytd": 1668,
+    "prior": 1753,
+    "asof": "2026-11-30",
+    "fetchedAt": "2026-12-02T22:10:07.404Z",
     "ok": true
   },
   "nyc": {
     "ytd": 706,
     "prior": 809,
     "asof": "2026-11-29",
-    "fetchedAt": "2026-12-02T10:14:50.988Z",
+    "fetchedAt": "2026-12-02T22:10:07.404Z",
     "ok": true
   },
   "baltimore": {
     "ytd": 372,
     "prior": 380,
     "asof": "2026-11-29",
-    "fetchedAt": "2026-12-02T10:14:50.988Z",
+    "fetchedAt": "2026-12-02T22:10:07.404Z",
     "ok": true
   },
   "boston": {
     "ytd": 105,
     "prior": 114,
     "asof": "2026-11-20",
-    "fetchedAt": "2026-12-01T10:14:55.572Z",
-    "ok": true,
-    "stale": true
+    "fetchedAt": "2026-12-02T22:10:07.404Z",
+    "ok": true
   },
   "louisville": {
     "ytd": 250,
     "prior": 336,
     "asof": "2026-11-14",
-    "fetchedAt": "2026-12-02T10:14:50.988Z",
+    "fetchedAt": "2026-12-02T22:10:07.404Z",
     "ok": true
   },
   "seattle": {
     "ytd": 100,
     "prior": 105,
     "asof": "2026-11-29",
-    "fetchedAt": "2026-12-02T10:14:50.988Z",
+    "fetchedAt": "2026-12-02T22:10:07.404Z",
     "ok": true
   },
   "cincinnati": {
     "ytd": 218,
     "prior": 226,
     "asof": "2026-10-13",
-    "fetchedAt": "2026-12-02T10:14:50.988Z",
+    "fetchedAt": "2026-12-02T22:10:07.404Z",
     "ok": true
   },
   "stlouis": {
     "ytd": 427,
     "prior": 473,
     "asof": "2026-11-22",
-    "fetchedAt": "2026-12-02T10:14:50.988Z",
+    "fetchedAt": "2026-12-02T22:10:07.404Z",
     "ok": true
   },
   "neworleans": {
     "ytd": 190,
     "prior": 259,
     "asof": "2026-11-27",
-    "fetchedAt": "2026-12-02T10:14:50.988Z",
+    "fetchedAt": "2026-12-02T22:10:07.404Z",
     "ok": true
   },
   "charlotte": {
     "ytd": 210,
     "prior": 294,
     "asof": "2026-10-31",
-    "fetchedAt": "2026-12-02T10:14:50.988Z",
+    "fetchedAt": "2026-12-02T22:10:07.404Z",
     "ok": true
   },
   "rochester": {
     "ytd": 134,
     "prior": 155,
     "asof": "2026-11-30",
-    "fetchedAt": "2026-12-02T10:14:50.988Z",
+    "fetchedAt": "2026-12-02T22:10:07.404Z",
     "ok": true
   }
 }
