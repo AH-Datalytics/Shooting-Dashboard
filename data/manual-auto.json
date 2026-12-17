@@ -15,11 +15,12 @@
     "stale": true
   },
   "detroit": {
-    "ytd": -4,
-    "prior": -50,
+    "ytd": 396,
+    "prior": 429,
     "asof": "2026-12-07",
     "fetchedAt": "2026-12-17T10:09:24.925Z",
-    "ok": true
+    "ok": true,
+    "source": "https://detroitmi.gov/sites/detroitmi.localhost/files/events/2026-12/261207%20DPD%20Weekly%20Stats.pdf"
   },
   "durham": {
     "ytd": 145,

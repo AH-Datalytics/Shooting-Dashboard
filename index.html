@@ -609,7 +609,10 @@ var CITIES = [
     name: 'Detroit, MI',
     note: 'Non-Fatal Shootings',
     type: 'Non-Fatal',
-    dataUrl: 'https://detroitmi.gov/Calendar-and-Events?field_start_value=2026-02-19&title=&term_node_tid_depth=All&term_node_tid_depth_1=1676&term_node_tid_depth_2=All',
+    get dataUrl() {
+      return (_autoData && _autoData.detroit && _autoData.detroit.source) ||
+        'https://detroitmi.gov/government/boards-and-commissions/board-police-commissioners';
+    },
     count: function(s) { return autoOrManualCount('detroit', 'detroit', s); },
     latest: function() { return autoOrManualLatest('detroit', 'detroit'); }
   },

@@ -491,135 +491,15 @@ function fetchDetroitUrl(targetUrl) {
 }
 
 async function fetchDetroit() {
-
-  // Try recent dates going backwards to find the latest PDF
-
-  // Known filename patterns vary between meeting uploads.
-
-  const today = new Date();
-
-  let resp = null;
-
-  let pdfUrl = null;
-
-  const patterns = ['Daily%20Stats', 'DPD%20Stats', 'DPD%20Weekly%20Stats'];
-
-  
-
-  for (let back = 0; back <= 30; back++) {
-
-    const d = new Date(today);
-
-    d.setDate(d.getDate() - back);
-
-    const yyyy = d.getFullYear();
-
-    const mm   = String(d.getMonth()+1).padStart(2,'0');
-
-    const dd   = String(d.getDate()).padStart(2,'0');
-
-    const yy   = String(yyyy).slice(2);
-
-    let found = false;
-
-    for (const pat of patterns) {
-
-      pdfUrl = `https://detroitmi.gov/sites/detroitmi.localhost/files/events/${yyyy}-${mm}/${yy}${mm}${dd}%20${pat}.pdf`;
-
-      console.log('Detroit: trying', pdfUrl);
-
-      resp = await fetchDetroitUrl(pdfUrl);
-
-      if (resp.status !== 200) {
-        const originUrl = pdfUrl.replace('https://detroitmi.gov/', 'https://detroitmi.prod.acquia-sites.com/');
-        console.log('Detroit: trying origin', originUrl);
-        resp = await fetchDetroitUrl(originUrl);
-      }
-
-      if (resp.status === 200) { found = true; break; }
-
-      console.log('Detroit:   status=' + resp.status);
-
+  const { fetchDetroitReports } = require('./detroit');
+  return fetchDetroitReports(async url => {
+    let response = await fetchDetroitUrl(url);
+    if (response.status !== 200) {
+      response = await fetchDetroitUrl(url.replace('https://detroitmi.gov/', 'https://detroitmi.prod.acquia-sites.com/'));
     }
-
-    if (found) break;
-
-  }
-
-  
-
-  if (!resp || resp.status !== 200) throw new Error(`Detroit PDF not found (tried 31 dates x 3 patterns)`);
-
-
-
-  const tokens = await extractPdfTokens(resp.body);
-
-  const text = tokens.join(' ');
-
-
-
-  // Date - try text first, fall back to URL filename (YYMMDD e.g. 260219 = 2026-02-19)
-
-  const dateMatch = text.match(/\w+day,\s+(\w+)\s+(\d{1,2}),\s+(\d{4})/i);
-
-  let asof = null;
-
-  if (dateMatch) {
-
-    const months = {january:1,february:2,march:3,april:4,may:5,june:6,july:7,august:8,september:9,october:10,november:11,december:12};
-
-    const mo = months[dateMatch[1].toLowerCase()];
-
-    asof = `${dateMatch[3]}-${String(mo).padStart(2,'0')}-${String(parseInt(dateMatch[2])).padStart(2,'0')}`;
-
-  }
-
-  if (!asof) {
-
-    const fnMatch = pdfUrl.match(/\/(\d{2})(\d{2})(\d{2})%20/);
-
-    if (fnMatch) asof = `20${fnMatch[1]}-${fnMatch[2]}-${fnMatch[3]}`;
-
-  }
-
-
-
-  // Join all tokens and search for Non-Fatal Shooting row
-
-  // Tokens may be partially merged so search the joined string
-
-  const joined = tokens.join(' ');
-
-  const nfsMatch = joined.match(/Non.?Fatal\s*Shooting[\s\S]*?(?=\w+Homicide|\w+Sex|\w+Assault|\w+Robbery|\w+Burglary|$)/i);
-
-  if (!nfsMatch) throw new Error('Non-Fatal Shooting row not found. Tokens: ' + tokens.slice(0,60).join('|'));
-
-
-
-  // Extract all numbers from the matched section
-
-  const nums = [];
-
-  const numMatches = nfsMatch[0].matchAll(/-?[\d,]+(?:\.\d+)?/g);
-
-  for (const m of numMatches) {
-
-    const n = parseFloat(m[0].replace(/,/g, ''));
-
-    if (!isNaN(n) && Number.isInteger(n)) nums.push(n);
-
-  }
-
-  if (nums.length < 4) throw new Error(`Not enough numbers after Non-Fatal Shooting: ${nums.join(',')}`);
-
-
-
-  // Layout: priorDay, prior7Days, ytd_current, ytd_prior
-
-  return { ytd: nums[2], prior: nums[3], asof };
-
+    return response.body;
+  });
 }
-
 
 
 // ─── Durham ───────────────────────────────────────────────────────────────────
@@ -2189,6 +2069,12 @@ async function main() {
   for (const { key, value } of fetches) {
 
     if (value.ok) {
+
+      // A temporarily inaccessible meeting page can hide the newest report.
+      if (key === 'detroit' && existing[key]?.ok && value.asof < existing[key].asof) {
+        results[key] = { ...existing[key], stale: true };
+        continue;
+      }
 
       // Chicago Socrata can return partial counts with HTTP 200, including an older as-of date.
       if (key === 'chicago' && existing[key] && existing[key].ok && Number.isFinite(existing[key].ytd) && Number.isFinite(value.ytd) && value.ytd < existing[key].ytd * 0.5) {
