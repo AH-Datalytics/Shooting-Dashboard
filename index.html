@@ -1321,7 +1321,7 @@ function exportCSV() {
     if (minV === maxV) { minV -= 5; maxV += 5; }
     var range = maxV - minV;
 
-    var padL = 42, padR = 12, padT = 8, padB = 24;
+    var padL = 42, padR = 12, padT = 24, padB = 24;
     var plotW = W - padL - padR, plotH = H - padT - padB;
 
     function xPos(i) { return padL + (i / (data.length - 1)) * plotW; }
@@ -1385,8 +1385,18 @@ function exportCSV() {
     ctx.beginPath(); ctx.arc(lastX, lastY, 3.5, 0, Math.PI * 2); ctx.fill();
     ctx.font = 'bold 11px "JetBrains Mono", monospace';
     ctx.textAlign = 'right';
-    ctx.textBaseline = 'top';
-    ctx.fillText(data[data.length - 1].pct + '%', lastX - 6, lastY + 6);
+    ctx.textBaseline = 'bottom';
+    var label = data[data.length - 1].pct + '%';
+    var labelLeft = lastX - ctx.measureText(label).width;
+    // Clear the entire line under the text, even when the last point dips.
+    var labelY = lastY - 8;
+    for (var j = data.length - 2; j >= 0 && xPos(j + 1) >= labelLeft - 3; j--) {
+      labelY = Math.min(labelY, yPos(data[j].pct) - 8);
+    }
+    ctx.strokeStyle = gridStyle.getPropertyValue('--surface').trim() || '#fff';
+    ctx.lineWidth = 3;
+    ctx.strokeText(label, lastX, labelY);
+    ctx.fillText(label, lastX, labelY);
 
     // Tooltip on hover
     var tooltip = document.createElement('div');
@@ -1404,7 +1414,7 @@ function exportCSV() {
       tooltip.style.display = 'block';
       var tx = xPos(idx);
       var ty = yPos(d.pct);
-      tooltip.style.left = Math.min(tx, W - 140) + 'px';
+      tooltip.style.left = Math.max(0, Math.min(tx, canvas.offsetLeft + labelLeft - tooltip.offsetWidth - 8)) + 'px';
       tooltip.style.top = (ty - 28) + 'px';
     });
     canvas.addEventListener('mouseleave', function() { tooltip.style.display = 'none'; });
