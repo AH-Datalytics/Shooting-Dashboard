@@ -180,10 +180,10 @@
     "ok": true
   },
   "cincinnati": {
-    "ytd": 218,
-    "prior": 226,
-    "asof": "2026-10-13",
-    "fetchedAt": "2026-12-27T22:06:28.115Z",
+    "ytd": 262,
+    "prior": 279,
+    "asof": "2026-12-23",
+    "fetchedAt": "2026-12-27T22:46:16.268Z",
     "ok": true
   },
   "stlouis": {

@@ -1527,79 +1527,12 @@ async function fetchSeattle() {
   return { ytd, prior, asof };
 }
 
-// --- Cincinnati (CincyInsights Power BI) ---
+// --- Cincinnati (CPD Reported Shootings) ---
 
 async function fetchCincinnati() {
-  // The public Socrata table (sfea-4ksu) stopped at 2026-05-18, while the
-  // CincyInsights story now embeds a separately refreshed public Power BI model.
-  // Page 4, "Victims Historical", contains the comparable YTD victim totals.
-  const cluster = 'wabi-us-north-central-k-primary-api.analysis.windows.net';
-  const reportKey = 'd6def23f-9c60-44df-8c7a-b58857b9149b';
-  const pageName = '8a7e92a411cdc694ff62';
-  const CURRENT_YEAR = new Date().getFullYear();
-
-  const metadata = await pbiGetJson(
-    cluster,
-    reportKey,
-    '/public/reports/' + reportKey + '/modelsAndExploration?preferReadOnlySession=true'
-  );
-  const model = metadata.models && metadata.models[0];
-  const page = metadata.exploration?.sections?.find(section => section.name === pageName);
-  if (!model || !page) throw new Error('Cincinnati: Power BI model or Victims Historical page not found');
-
-  function parseVisual(visual) {
-    try {
-      return {
-        config: JSON.parse(visual.config || '{}'),
-        query: JSON.parse(visual.query || '{}')
-      };
-    } catch (_) {
-      return { config: {}, query: {} };
-    }
-  }
-
-  const visuals = page.visualContainers.map(parseVisual);
-  const byYear = visuals.find(visual => {
-    const title = visual.config.singleVisual?.vcObjects?.title?.[0]?.properties?.text?.expr?.Literal?.Value;
-    return visual.config.singleVisual?.visualType === 'columnChart' && title === "'By Year:'";
-  });
-  const timestamp = visuals.find(visual =>
-    visual.config.singleVisual?.visualType === 'textbox' &&
-    visual.query.Commands?.[0]?.SemanticQueryDataShapeCommand
-  );
-  const byYearCommand = byYear?.query?.Commands?.[0]?.SemanticQueryDataShapeCommand;
-  if (!byYearCommand) throw new Error('Cincinnati: By Year visual query not found');
-
-  const byYearDsr = await pbiDataShapeQuery(
-    cluster, reportKey, model.id, model.dbName, byYearCommand
-  );
-  const rows = byYearDsr?.DS?.[0]?.PH?.[0]?.DM0 || [];
-  const counts = {};
-  for (const row of rows) {
-    // X[0] is the "Before Today" series; X[1], when present, is after today.
-    const beforeToday = row.X?.[0]?.M0;
-    if (row.G0 != null && beforeToday != null) counts[row.G0] = beforeToday;
-  }
-  const ytd = counts[CURRENT_YEAR];
-  const prior = counts[CURRENT_YEAR - 1];
-  if (ytd == null || prior == null) {
-    throw new Error('Cincinnati: missing current/prior YTD values in By Year response');
-  }
-
-  let asof = formatPbiDate(model.LastRefreshTime || model.lastRefreshTime);
-  const timestampCommand = timestamp?.query?.Commands?.[0]?.SemanticQueryDataShapeCommand;
-  if (timestampCommand) {
-    const timestampDsr = await pbiDataShapeQuery(
-      cluster, reportKey, model.id, model.dbName, timestampCommand
-    );
-    const timestampRow = timestampDsr?.DS?.[0]?.PH?.[0]?.DM1?.[0];
-    const timestampValue = timestampRow?.M1 ?? timestampRow?.M0;
-    asof = formatPbiDate(timestampValue) || asof;
-  }
-  if (!asof) throw new Error('Cincinnati: no Power BI as-of date');
-
-  console.log('Cincinnati: ytd=' + ytd + ' prior=' + prior + ' asof=' + asof);
-  return { ytd, prior, asof };
+  const { url, cincinnatiCounts } = require('./cincinnati');
+  const rows = await fetchJsonRetry(url, { label: 'Cincinnati', attempts: 3, timeoutMs: 30000 });
+  return cincinnatiCounts(rows);
 }
 
 // ─── New Orleans (Socrata CFS) ──────────────────────────────────────────────
