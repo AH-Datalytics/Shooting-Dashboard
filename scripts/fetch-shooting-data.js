@@ -580,38 +580,13 @@ async function fetchDurham() {
 
 
 
-  // Send to Claude vision API — ask for both Fatal and Non-Fatal, plus as-of date
+  const year = new Date().getUTCFullYear();
   const responseText = await callClaudeVision(base64Pdf, 'application/pdf',
-    'This is a Durham Police Department shooting data chart. It has bar groups for Fatal and Non-Fatal victims. For BOTH the "Fatal" and "Non-Fatal" bar groups, what are the exact numbers shown above the bars for 2024, 2025, and 2026? Also find the "through" date (e.g. "through March 5, 2026"). Reply with ONLY: FATAL 2024=N 2025=N 2026=N NONFATAL 2024=N 2025=N 2026=N DATE=YYYY-MM-DD');
-
-  console.log('Durham vision response:', responseText);
-
-  // Parse fatal + non-fatal for each year
-  const fatalSection = responseText.match(/FATAL\s+2024=(\d+)\s+2025=(\d+)\s+2026=(\d+)/);
-  const nonfatalSection = responseText.match(/NONFATAL\s+2024=(\d+)\s+2025=(\d+)\s+2026=(\d+)/);
-
-  // Fallback: try simple year=N pattern if structured format not found
-  const m2025 = responseText.match(/2025=(\d+)/g);
-  const m2026 = responseText.match(/2026=(\d+)/g);
-
-  let ytd, prior;
-  if (fatalSection && nonfatalSection) {
-    ytd = parseInt(fatalSection[3]) + parseInt(nonfatalSection[3]);
-    prior = parseInt(fatalSection[2]) + parseInt(nonfatalSection[2]);
-    console.log('Durham: fatal 2026=' + fatalSection[3] + ' nonfatal 2026=' + nonfatalSection[3] + ' total=' + ytd);
-  } else if (m2026 && m2026.length >= 2) {
-    // Two matches = fatal + nonfatal
-    const vals2026 = m2026.map(s => parseInt(s.match(/\d+$/)[0]));
-    ytd = vals2026.reduce((a, b) => a + b, 0);
-    const vals2025 = m2025 ? m2025.map(s => parseInt(s.match(/\d+$/)[0])) : [];
-    prior = vals2025.reduce((a, b) => a + b, 0) || null;
-    console.log('Durham: parsed 2026 values:', vals2026, 'total=' + ytd);
-  } else if (m2026) {
-    ytd = parseInt(m2026[0].match(/\d+$/)[0]);
-    prior = m2025 ? parseInt(m2025[0].match(/\d+$/)[0]) : null;
-  } else {
-    throw new Error('Could not parse Durham chart values. Response: ' + responseText);
-  }
+    `Read the Durham shooting victims chart for ${year - 1} and ${year}. Use the exact Fatal and Non-Fatal bar labels and through date. If either year is missing reply MISSING. Otherwise reply PREVIOUS_FATAL=N CURRENT_FATAL=N PREVIOUS_NONFATAL=N CURRENT_NONFATAL=N DATE=YYYY-MM-DD`);
+  const match = responseText.match(/PREVIOUS_FATAL=(\d+)\s+CURRENT_FATAL=(\d+)\s+PREVIOUS_NONFATAL=(\d+)\s+CURRENT_NONFATAL=(\d+)/);
+  if (!match) throw new Error('Durham: missing comparison');
+  const prior = Number(match[1]) + Number(match[3]);
+  const ytd = Number(match[2]) + Number(match[4]);
 
   // Use vision-extracted date if text layer didn't have it
   if (!asof) {
@@ -710,32 +685,13 @@ async function fetchMilwaukee() {
 
   const base64Image = screenshotBuf.toString('base64');
 
+  const year = new Date().getUTCFullYear();
   const responseText = await callClaudeVision(base64Image, 'image/png',
-    'This is a Milwaukee Police Department crime dashboard. Find the row labeled "Non-Fatal Shooting" in the table. It has columns for YTD 2024, YTD 2025, and YTD 2026. What are those three YTD numbers? Reply with ONLY: YTD2024=N YTD2025=N YTD2026=N');
-
-  console.log('Milwaukee vision response:', responseText);
-
-
-
-  const m2025 = responseText.match(/YTD2025=(\d+)/);
-
-  const m2026 = responseText.match(/YTD2026=(\d+)/);
-
-
-
-  if (!m2026) throw new Error('Could not parse Milwaukee YTD from vision API. Response: ' + responseText);
-
-
-
-  return {
-
-    ytd:   parseInt(m2026[1]),
-
-    prior: m2025 ? parseInt(m2025[1]) : null,
-
-    asof
-
-  };
+    `Find the "Non-Fatal Shooting" row on the Milwaukee police dashboard. Read the YTD columns for ${year - 1} and ${year} and the Data Current Through date. If either year is missing reply MISSING. Otherwise reply PREVIOUS=N CURRENT=N DATE=YYYY-MM-DD`);
+  const match = responseText.match(/PREVIOUS=(\d+)\s+CURRENT=(\d+)/);
+  if (!match) throw new Error('Milwaukee: missing comparison');
+  asof = asof || responseText.match(/DATE=(\d{4}-\d{2}-\d{2})/)?.[1];
+  return {ytd: Number(match[2]), prior: Number(match[1]), asof};
 
 }
 
@@ -1378,52 +1334,7 @@ async function fetchChicago() {
 // ─── Baltimore (ArcGIS) ─────────────────────────────────────────────────────
 
 async function fetchBaltimore() {
-  const base = 'https://services1.arcgis.com/UWYHeuuJISiGmgXx/arcgis/rest/services/NIBRS_GroupA_Crime_Data/FeatureServer/0/query';
-  const CURRENT_YEAR = new Date().getFullYear();
-  const gunWeapons = [
-    'AUTOMATIC_FIREARM',
-    'AUTOMATIC_HANDGUN',
-    'AUTOMATIC_OTHER_FIREARM',
-    'AUTOMATIC_RIFLE',
-    'AUTOMATIC_SHOTGUN',
-    'FIREARM',
-    'HANDGUN',
-    'OTHER_FIREARM',
-    'RIFLE',
-    'SHOTGUN'
-  ];
-  const shootingVictimFilter = "(Shooting = 'Y' OR (Description = 'HOMICIDE' AND Weapon IN (" +
-    gunWeapons.map(w => "'" + w + "'").join(',') + ')))';
-
-  async function arcCount(where) {
-    const url = base + '?where=' + encodeURIComponent(where) + '&returnCountOnly=true&f=json';
-    const d = await fetchJsonRetry(url, { label: 'Baltimore count', attempts: 3, timeoutMs: 45000 });
-    if (d.error) throw new Error('Baltimore: ' + (d.error.message || JSON.stringify(d.error).slice(0, 120)));
-    return d.count;
-  }
-
-  // Latest
-  const latestUrl = base + '?where=' + encodeURIComponent(shootingVictimFilter) +
-    '&outFields=CrimeDateTime&orderByFields=CrimeDateTime+DESC&resultRecordCount=1&returnGeometry=false&f=json';
-  const latestData = await fetchJsonRetry(latestUrl, { label: 'Baltimore latest', attempts: 3, timeoutMs: 45000 });
-  if (latestData.error) throw new Error('Baltimore: ' + (latestData.error.message || JSON.stringify(latestData.error).slice(0, 120)));
-  let asof = null;
-  if (latestData.features && latestData.features.length) {
-    const raw = latestData.features[0].attributes.CrimeDateTime;
-    if (typeof raw === 'number') {
-      const dt = new Date(raw);
-      asof = dt.getFullYear() + '-' + String(dt.getMonth()+1).padStart(2,'0') + '-' + String(dt.getDate()).padStart(2,'0');
-    }
-  }
-  if (!asof) throw new Error('Baltimore: no latest date');
-
-  const ytdWhere = shootingVictimFilter + " AND CrimeDateTime >= DATE '" + CURRENT_YEAR + "-01-01' AND CrimeDateTime <= DATE '" + asof + "'";
-  const priorEnd = (CURRENT_YEAR - 1) + asof.slice(4);
-  const priorWhere = shootingVictimFilter + " AND CrimeDateTime >= DATE '" + (CURRENT_YEAR - 1) + "-01-01' AND CrimeDateTime <= DATE '" + priorEnd + "'";
-
-  const [ytd, prior] = await Promise.all([arcCount(ytdWhere), arcCount(priorWhere)]);
-  console.log('Baltimore: ytd=' + ytd + ' prior=' + prior + ' asof=' + asof);
-  return { ytd, prior, asof };
+  return require('./baltimore').fetchBaltimoreData(fetchJsonRetry);
 }
 
 // ─── Louisville (ArcGIS) ────────────────────────────────────────────────────
@@ -1540,7 +1451,10 @@ async function fetchCincinnati() {
 async function fetchNewOrleans() {
   const CURRENT_YEAR = new Date().getFullYear();
   const datasets = { '2026': 'https://data.nola.gov/resource/es9j-6y5d.json', '2025': 'https://data.nola.gov/resource/4xwx-sfte.json' };
-  function getUrl(year) { return datasets[String(year)] || datasets[Object.keys(datasets).sort().pop()]; }
+  function getUrl(year) {
+    if (!datasets[year]) throw new Error('New Orleans: waiting for the ' + year + ' calls dataset');
+    return datasets[year];
+  }
 
   async function socrataCount(baseUrl, where) {
     const url = baseUrl + '?$where=' + encodeURIComponent(where) + '&$select=count(*)+as+n&$limit=1';
@@ -1699,6 +1613,7 @@ async function fetchCharlotte() {
     return total;
   }
 
+  if (!maxMonth) throw new Error('Charlotte: no current-year data');
   const ytd = sumYear(CURRENT_YEAR);
   const prior = sumYear(CURRENT_YEAR - 1);
   const lastDay = new Date(CURRENT_YEAR, maxMonth, 0).getDate();
@@ -1896,7 +1811,9 @@ async function main() {
 
   const outDir = path.join(__dirname, '..', 'data');
 
-  const outPath = path.join(outDir, 'manual-auto.json');
+  const {usable, outputFile} = require('./reporting-year');
+  const today = fetchedAt.slice(0, 10);
+  const outPath = path.join(outDir, outputFile(require('../data/publication'), today));
 
 
 
@@ -2000,6 +1917,14 @@ async function main() {
 
 
   for (const { key, value } of fetches) {
+    // Never pair last year's report with this year's label, even on a failed refresh.
+    if (!usable(existing[key], today)) delete existing[key];
+    if (value.ok && !usable(value, today)) {
+      results[key] = existing[key] ? {...existing[key], stale: true} : {
+        ok: false, fetchedAt, asof: value.asof || null, error: 'Waiting for a valid current-year comparison'
+      };
+      continue;
+    }
 
     if (value.ok) {
 
@@ -2016,9 +1941,6 @@ async function main() {
         continue;
       }
 
-      if (!value.asof && existing[key] && existing[key].asof) {
-        value.asof = existing[key].asof;
-      }
       results[key] = value;
 
     } else if (existing[key] && existing[key].ok) {
@@ -2044,6 +1966,10 @@ async function main() {
   fs.writeFileSync(outPath, JSON.stringify(results, null, 2));
 
   console.log('\nWrote', outPath);
+  if (path.basename(outPath) === 'pending.json') {
+    console.log('Collecting for review. Leaving the public snapshot and trend unchanged.');
+    return;
+  }
 
   console.log(JSON.stringify(results, null, 2));
 
@@ -2054,13 +1980,12 @@ async function main() {
 
   let totalYtd = 0, totalPrior = 0, cityCount = 0;
   for (const [, d] of Object.entries(results)) {
-    if (d.ok && typeof d.ytd === 'number' && typeof d.prior === 'number' && d.prior > 0) {
+    if (usable(d, today)) {
       totalYtd += d.ytd;
       totalPrior += d.prior;
       cityCount++;
     }
   }
-  const today = new Date().toISOString().slice(0, 10);
   const pctChange = totalPrior > 0 ? Math.round(((totalYtd - totalPrior) / totalPrior * 100) * 10) / 10 : null;
 
   // Replace today's entry if it exists, otherwise append
@@ -2189,15 +2114,7 @@ async function fetchPortland() {
 
   rows.forEach(r => { if (r.year === yr && r.month > maxMonth) maxMonth = r.month; });
 
-  // If no current year data, use max month from prior year for fair YTD comparison
-  if (maxMonth === 0) {
-    rows.forEach(r => { if (r.year === yr - 1 && r.month > maxMonth) maxMonth = r.month; });
-    console.log('Portland: no ' + yr + ' data, using prior year max month:', maxMonth);
-  } else {
-    console.log('Portland: max month in ' + yr + ':', maxMonth);
-  }
-
-
+  if (!maxMonth) throw new Error('Portland: no current-year data');
 
   let ytd = 0, prior = 0;
 
