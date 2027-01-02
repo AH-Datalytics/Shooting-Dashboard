@@ -1,163 +1,163 @@
 {
   "philly": {
     "ok": false,
-    "fetchedAt": "2027-01-01T22:06:41.988Z",
+    "fetchedAt": "2027-01-02T10:08:34.861Z",
     "asof": "2026-12-28",
     "error": "Waiting for a valid current-year comparison"
   },
   "minneapolis": {
     "ok": false,
     "error": "Minneapolis ArcGIS error: {\"code\":400,\"message\":\"\",\"details\":[\"Unable to perform query. Please check your ",
-    "fetchedAt": "2027-01-01T22:06:41.988Z"
+    "fetchedAt": "2027-01-02T10:08:34.861Z"
   },
   "detroit": {
     "ok": false,
     "error": "Detroit: no recent DPD report found",
-    "fetchedAt": "2027-01-01T22:06:41.988Z"
+    "fetchedAt": "2027-01-02T10:08:34.861Z"
   },
   "durham": {
     "ok": false,
     "error": "Durham archive HTTP 403",
-    "fetchedAt": "2027-01-01T22:06:41.988Z"
+    "fetchedAt": "2027-01-02T10:08:34.861Z"
   },
   "milwaukee": {
     "ok": false,
-    "fetchedAt": "2027-01-01T22:06:41.988Z",
+    "fetchedAt": "2027-01-02T10:08:34.861Z",
     "asof": "2026-12-29",
     "error": "Waiting for a valid current-year comparison"
   },
   "memphis": {
     "ok": false,
-    "error": "Memphis: no data for 2027. Years found: 2020, 2021, 2022, 2023, 2024, 2025, 2026",
-    "fetchedAt": "2027-01-01T22:06:41.988Z"
+    "error": "Memphis: no data for 2027. Years found: 2020, 2021, 2023, 2024, 2025, 2026",
+    "fetchedAt": "2027-01-02T10:08:34.861Z"
   },
   "miamidade": {
     "ok": false,
     "error": "MiamiDade: no data for 2027. Years: 2022, 2023, 2024, 2025, 2026",
-    "fetchedAt": "2027-01-01T22:06:41.988Z"
+    "fetchedAt": "2027-01-02T10:08:34.861Z"
   },
   "pittsburgh": {
     "ok": false,
     "error": "Could not parse Pittsburgh homicide/NFS values from page text",
-    "fetchedAt": "2027-01-01T22:06:41.988Z"
+    "fetchedAt": "2027-01-02T10:08:34.861Z"
   },
   "portland": {
     "ok": false,
     "error": "Portland: no current-year data",
-    "fetchedAt": "2027-01-01T22:06:41.988Z"
+    "fetchedAt": "2027-01-02T10:08:34.861Z"
   },
   "buffalo": {
     "ok": false,
     "error": "Buffalo: no data from GIVE session",
-    "fetchedAt": "2027-01-01T22:06:41.988Z"
+    "fetchedAt": "2027-01-02T10:08:34.861Z"
   },
   "albany": {
     "ok": false,
     "error": "Albany: no data from GIVE session",
-    "fetchedAt": "2027-01-01T22:06:41.988Z"
+    "fetchedAt": "2027-01-02T10:08:34.861Z"
   },
   "syracuse": {
     "ok": false,
     "error": "Syracuse: no data from GIVE session",
-    "fetchedAt": "2027-01-01T22:06:41.988Z"
+    "fetchedAt": "2027-01-02T10:08:34.861Z"
   },
   "suffolkcounty": {
     "ok": false,
     "error": "Suffolk County: no data from GIVE session",
-    "fetchedAt": "2027-01-01T22:06:41.988Z"
+    "fetchedAt": "2027-01-02T10:08:34.861Z"
   },
   "nashville": {
     "ok": false,
-    "error": "Nashville timed out after 180s",
-    "fetchedAt": "2027-01-01T22:06:41.988Z"
+    "error": "Nashville: could not obtain Crime Initiative Book PDF. Place it manually in data/nashville-downloads/",
+    "fetchedAt": "2027-01-02T10:08:34.861Z"
   },
   "hartford": {
     "ok": false,
-    "fetchedAt": "2027-01-01T22:06:41.988Z",
+    "fetchedAt": "2027-01-02T10:08:34.861Z",
     "asof": "2026-12-19",
     "error": "Waiting for a valid current-year comparison"
   },
   "denver": {
     "ok": false,
     "error": "Cannot read properties of undefined (reading '0')",
-    "fetchedAt": "2027-01-01T22:06:41.988Z"
+    "fetchedAt": "2027-01-02T10:08:34.861Z"
   },
   "portsmouth": {
     "ok": false,
     "error": "Portsmouth: missing YTD rows. Years: 2023, 2024, 2025, 2026",
-    "fetchedAt": "2027-01-01T22:06:41.988Z"
+    "fetchedAt": "2027-01-02T10:08:34.861Z"
   },
   "wilmington": {
     "ok": false,
-    "fetchedAt": "2027-01-01T22:06:41.988Z",
+    "fetchedAt": "2027-01-02T10:08:34.861Z",
     "asof": "2026-12-13",
     "error": "Waiting for a valid current-year comparison"
   },
   "lasvegas": {
     "ok": false,
     "error": "Vegas: no 2027 records returned",
-    "fetchedAt": "2027-01-01T22:06:41.988Z"
+    "fetchedAt": "2027-01-02T10:08:34.861Z"
   },
   "chicago": {
     "ok": false,
-    "fetchedAt": "2027-01-01T22:06:41.988Z",
+    "fetchedAt": "2027-01-02T10:08:34.861Z",
     "asof": "2026-12-30",
     "error": "Waiting for a valid current-year comparison"
   },
   "nyc": {
     "ok": false,
-    "fetchedAt": "2027-01-01T22:06:41.988Z",
+    "fetchedAt": "2027-01-02T10:08:34.861Z",
     "asof": "2026-12-27",
     "error": "Waiting for a valid current-year comparison"
   },
   "baltimore": {
     "ok": false,
-    "fetchedAt": "2027-01-01T22:06:41.988Z",
+    "fetchedAt": "2027-01-02T10:08:34.861Z",
     "asof": "2026-12-27",
     "error": "Waiting for a valid current-year comparison"
   },
   "boston": {
     "ok": false,
-    "fetchedAt": "2027-01-01T22:06:41.988Z",
+    "fetchedAt": "2027-01-02T10:08:34.861Z",
     "asof": "2026-12-16",
     "error": "Waiting for a valid current-year comparison"
   },
   "louisville": {
     "ok": false,
-    "fetchedAt": "2027-01-01T22:06:41.988Z",
+    "fetchedAt": "2027-01-02T10:08:34.861Z",
     "asof": "2026-11-14",
     "error": "Waiting for a valid current-year comparison"
   },
   "seattle": {
     "ok": false,
-    "fetchedAt": "2027-01-01T22:06:41.988Z",
+    "fetchedAt": "2027-01-02T10:08:34.861Z",
     "asof": "2026-12-25",
     "error": "Waiting for a valid current-year comparison"
   },
   "cincinnati": {
     "ok": false,
     "error": "Cincinnati: no shooting dates for the selected year",
-    "fetchedAt": "2027-01-01T22:06:41.988Z"
+    "fetchedAt": "2027-01-02T10:08:34.861Z"
   },
   "stlouis": {
     "ok": false,
-    "fetchedAt": "2027-01-01T22:06:41.988Z",
+    "fetchedAt": "2027-01-02T10:08:34.861Z",
     "asof": "2026-12-20",
     "error": "Waiting for a valid current-year comparison"
   },
   "neworleans": {
     "ok": false,
     "error": "New Orleans: waiting for the 2027 calls dataset",
-    "fetchedAt": "2027-01-01T22:06:41.988Z"
+    "fetchedAt": "2027-01-02T10:08:34.861Z"
   },
   "charlotte": {
     "ok": false,
     "error": "Charlotte: no current-year data",
-    "fetchedAt": "2027-01-01T22:06:41.988Z"
+    "fetchedAt": "2027-01-02T10:08:34.861Z"
   },
   "rochester": {
     "ok": false,
-    "fetchedAt": "2027-01-01T22:06:41.988Z",
+    "fetchedAt": "2027-01-02T10:08:34.861Z",
     "asof": "2026-12-24",
     "error": "Waiting for a valid current-year comparison"
   }
